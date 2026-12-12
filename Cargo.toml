@@ -1,0 +1,6 @@
+[workspace]
+members = ["crates/server"]
+resolver = "3"
+
+[profile.release]
+strip = true

@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up DevOrchestrator SQLite
+ConditionPathExists=%h/.local/share/devorchestrator/devorchestrator.sqlite
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+ExecStart=/usr/bin/python3 %h/.local/lib/devorchestrator/backup.py
