@@ -59,3 +59,23 @@ podman image inspect --format 'DEVORCH_CHECK_IMAGE={{.Id}}' docker.io/library/py
 The check process runs Python inside a disposable container with a read-only source mount, a writable temporary build directory, no network, one CPU, 768 MiB RAM and 96 processes. It selects Cargo, npm or Python by root manifest. Supply an image containing Python and the relevant toolchain and offline dependencies for Cargo or npm. Missing tools, missing dependencies and empty Python suites fail the workflow. The Python profile compiles and runs unittest discovery.
 
 Run `DEVORCH_CHECK_IMAGE=IMAGE_ID python3 -B tests/delivery.py` from the repository after a debug build to test with a temporary Python project. Use the full image ID. No live providers are invoked.
+
+## Optional private phone access on Linux
+
+Install verified Tailscale binaries in ~/.local/bin for the service user and create ~/.local/share/devorchestrator-net with mode 0700 before running the installer. It enables the userspace daemon when tailscaled is present. Use a generic machine name because certificate records are public.
+
+```sh
+socket="$HOME/.local/share/devorchestrator-net/tailscaled.sock"
+tailscale --socket="$socket" up --hostname=devorchestrator
+tailscale --socket="$socket" status
+```
+
+Complete login privately. Set DEVORCH_TS_HOST to the exact machine DNS name ending in .ts.net without a trailing dot and DEVORCH_TS_LOGIN to the owner login in ~/.config/devorchestrator/service.env (mode 0600). Keep existing settings. Restart the app when idle and enable private HTTPS using [Tailscale Serve](https://tailscale.com/kb/1312/serve).
+
+```sh
+systemctl --user restart devorchestrator
+tailscale --socket="$socket" serve --bg --https=443 http://127.0.0.1:38271
+tailscale --socket="$socket" serve status
+```
+
+Use the same account on the phone and open the HTTPS address. Every device using that identity with network access has operator privileges. Protect the account and revoke lost devices. The dedicated loopback listener checks the daemon connection using Linux procfs and the control socket, then checks the host and owner headers. Never enable Funnel. To disable mobile access, remove this Serve mapping with the same socket and `serve --https=443 off`, remove both environment settings and restart the app. Token rotation alone does not revoke mobile access.

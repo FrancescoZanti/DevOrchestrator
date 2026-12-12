@@ -9,7 +9,7 @@ A self-hosted dashboard for coding agents. The dashboard checks local connectivi
 3. **Review** requests read-only feedback. **Codex patch + Copilot review** sends the approved task to Codex for a text diff, applies it to a detached worktree at HEAD, sends the patch to Copilot and runs checks in rootless Podman without network access. The project needs an existing commit. Uncommitted edits are excluded.
 4. Open the change card to read the review and diff. Approving a tested tree creates a local `devorchestrator/run-ID` branch. Rejecting leaves the original working files unchanged. A moved HEAD or existing branch prevents acceptance. Merge and push separately after inspection.
 
-Open the dashboard on a phone through a secure SSH tunnel to review approvals. Enable alerts for in-page counts and browser notifications where supported. The tab must remain open. No external push service is used. Expand Last 30 days for daily run totals, outcomes and durations.
+On a phone, use the optional private Tailscale link or SSH forwarding. The Italian simple view lets you select a project, describe a goal and prepare a request for approval. Choose Avanzate for the full English dashboard. Enable alerts for in-page counts and browser notifications where supported. The tab must remain open. No external push service is used. Expand Last 30 days for daily run totals, outcomes and durations.
 
 For setup, see [service installation and backups](deploy/README.md) or [local development](#local-development). See [security](SECURITY.md) before enabling real providers and [release status](docs/STATUS.md) for tested scope.
 
@@ -27,7 +27,7 @@ Open http://127.0.0.1:8300/ on the client. Retrieve the local access token from 
 ssh USER@HOST 'cat ~/.config/devorchestrator/token'
 ```
 
-The backend generates the token on first launch with owner-only permissions. All data endpoints require a bearer token. Only the dashboard assets, health and application metadata are public. Lock clears the in-memory token in this tab. The bearer token grants full operator access. This is a single-user application. Never publish port 3000 or Vite on the network.
+The backend generates the token on first launch with owner-only permissions. On port 3000 all data endpoints require a bearer token. Only the dashboard assets, health and application metadata are public. Lock clears the in-memory token in this tab. The bearer token grants full operator access. This is a single-user application. Never publish port 3000 or Vite on the network.
 
 See [deployment and operations](deploy/README.md) for installation, service management, backups and token rotation.
 

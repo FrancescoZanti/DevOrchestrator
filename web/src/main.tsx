@@ -69,6 +69,7 @@ function Dashboard() {
           className={`ml-auto flex items-center gap-1.5 text-xs font-medium ${colors[status]}`}
         >
           <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+          <span className="sr-only">Mini PC: </span>
           {statusLabels[status]}
         </span>
       </header>

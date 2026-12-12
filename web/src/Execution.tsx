@@ -1,3 +1,4 @@
+import Simple from "./Simple";
 import Delivery from "./Delivery";
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { api, RequestRun, setToken } from "./api";
@@ -144,6 +145,9 @@ export default function Execution({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<"loading" | "offline" | "locked" | "ready">(
     "loading",
   );
+  const mobile =
+    location.protocol === "https:" && location.hostname.endsWith(".ts.net");
+  const [simple, setSimple] = useState(true);
   const [kind, setKind] = useState("review");
   const [depends, setDepends] = useState("");
   const [stats, setStats] = useState<Metrics>();
@@ -157,7 +161,14 @@ export default function Execution({ children }: { children: ReactNode }) {
     api("/api/system", { signal: AbortSignal.timeout(5000) })
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        setMode("locked");
+        if (mobile) {
+          const [data, info] = await Promise.all([runs(), metrics()]);
+          setList(data);
+          setStats(info);
+          setProvider(info.providers[0] ?? "");
+          setPolicy(info.providers.length ? "assisted" : "manual");
+          setMode("ready");
+        } else setMode("locked");
       })
       .catch(() => setMode("offline"));
   }, []);
@@ -171,6 +182,9 @@ export default function Execution({ children }: { children: ReactNode }) {
       try {
         const [data, latest] = await Promise.all([runs(), metrics()]);
         if (active) {
+          setError((prev) =>
+            prev.startsWith("Queue refresh failed") ? "" : prev,
+          );
           setList(data);
           setStats(latest);
         }
@@ -207,7 +221,7 @@ export default function Execution({ children }: { children: ReactNode }) {
       setMode("ready");
     } catch {
       setToken("");
-      setError("Unable to unlock. Check the token and backend.");
+      setError("Accesso non riuscito. Verifica la chiave e la connessione.");
     } finally {
       setBusy(false);
     }
@@ -247,11 +261,11 @@ export default function Execution({ children }: { children: ReactNode }) {
       setError(err instanceof Error ? err.message : "Decision failed.");
     }
   }
-  if (mode === "loading") return <p>Loading workspace…</p>;
+  if (mode === "loading") return <p>Connessione al mini PC…</p>;
   if (mode === "offline")
     return (
       <button className="mt-4" onClick={() => window.location.reload()}>
-        Retry workspace connection
+        Riprova la connessione
       </button>
     );
   const button = "py-2 text-emerald-300 disabled:opacity-40";
@@ -259,7 +273,7 @@ export default function Execution({ children }: { children: ReactNode }) {
     return (
       <form onSubmit={unlock} className="mt-6">
         <label>
-          Local access token
+          Chiave di accesso locale
           <input
             type="password"
             autoComplete="off"
@@ -269,29 +283,56 @@ export default function Execution({ children }: { children: ReactNode }) {
           />
         </label>
         <button disabled={busy} className={button}>
-          Unlock dashboard
+          Accedi
         </button>
         {error && <p role="alert">{error}</p>}
       </form>
     );
+  function switchView() {
+    setSimple((value) => !value);
+    setError("");
+    window.scrollTo(0, 0);
+  }
+  function lock() {
+    setToken("");
+    setMode("locked");
+    setList([]);
+    setError("");
+    setLog(null);
+    setSimple(true);
+  }
+  if (simple && stats)
+    return (
+      <>
+        {error && (
+          <p role="alert" className="text-amber-300">
+            Connessione interrotta. Verifica Tailscale e ricarica.
+          </p>
+        )}
+        <Simple
+          mobile={mobile}
+          runs={list}
+          providers={stats.providers}
+          changes={stats.changes}
+          refresh={async () => setList(await runs())}
+          advanced={switchView}
+          exit={lock}
+        />
+      </>
+    );
   return (
     <>
+      <button className="min-h-11 text-emerald-300" onClick={switchView}>
+        ← Vista semplice
+      </button>
       <section id="queue" className="mt-8 text-sm">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">Run queue</h2>
-          <button
-            className={button}
-            disabled={busy}
-            onClick={() => {
-              setToken("");
-              setMode("locked");
-              setList([]);
-              setError("");
-              setLog(null);
-            }}
-          >
-            Lock
-          </button>
+          {!mobile && (
+            <button className={button} disabled={busy} onClick={lock}>
+              Lock
+            </button>
+          )}
         </div>
         {stats && (
           <>

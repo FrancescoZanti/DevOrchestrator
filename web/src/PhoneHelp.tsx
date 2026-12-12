@@ -5,30 +5,37 @@ export default function PhoneHelp() {
         Come usare la dashboard dal telefono
       </summary>
       <div className="space-y-3 px-4 pb-4 leading-relaxed">
-        <h3 className="font-semibold text-white">1. Mantieni attivo Tailscale</h3>
+        <h2 className="font-semibold text-white">
+          1. Mantieni attivo Tailscale
+        </h2>
         <p>
-          Su iPhone o Android, apri Tailscale e attiva la connessione.
-          Verifica che risulti connesso e lascialo attivo anche quando cambi app.
+          Su iPhone o Android, apri Tailscale e attiva la connessione. Verifica
+          che risulti connesso e lascialo attivo anche quando cambi app.
         </p>
-        <h3 className="font-semibold text-white">2. Aggiungi alla schermata Home</h3>
+        <h2 className="font-semibold text-white">
+          2. Aggiungi alla schermata Home
+        </h2>
         <p>
-          Apri questa pagina nel browser del telefono usando lo stesso indirizzo privato.
+          Apri questa pagina nel browser del telefono usando lo stesso indirizzo
+          privato.
         </p>
         <ul className="list-disc space-y-3 pl-5">
           <li>
-            <strong>iPhone con Safari</strong> — Tocca Condividi (il quadrato con
-            la freccia verso l’alto), poi Aggiungi alla schermata Home e Aggiungi.
+            <strong>iPhone con Safari</strong> — Tocca Condividi (il quadrato
+            con la freccia verso l’alto), poi Aggiungi alla schermata Home e
+            Aggiungi.
           </li>
           <li>
-            <strong>Android con Chrome</strong> — Tocca il menu con i tre puntini
-            in alto a destra, scegli Aggiungi a schermata Home e conferma.
+            <strong>Android con Chrome</strong> — Tocca il menu con i tre
+            puntini in alto a destra, scegli Aggiungi a schermata Home e
+            conferma.
           </li>
         </ul>
-        <h3 className="font-semibold text-white">La pagina non si apre?</h3>
+        <h2 className="font-semibold text-white">La pagina non si apre?</h2>
         <p>
-          Controlla la connessione a Internet e verifica che Tailscale sia connesso.
-          Ricarica la pagina. Se il problema continua, verifica che il computer
-          della dashboard sia acceso e collegato a Tailscale.
+          Controlla la connessione a Internet e verifica che Tailscale sia
+          connesso. Ricarica la pagina. Se il problema continua, verifica che il
+          computer della dashboard sia acceso e collegato a Tailscale.
         </p>
       </div>
     </details>

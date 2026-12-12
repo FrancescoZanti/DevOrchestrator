@@ -1,5 +1,10 @@
 # Release status
 
+## Unreleased
+
+Private Tailscale access and an Italian simple dashboard are available. Two real Codex and Copilot workflows produced the compact header and phone guide on isolated branches. Both passed offline checks. The operator verified HTTPS health from an iPhone. Chromium covered responsive layouts, view switching and simulated submission.
+
+Next, validate the full approval flow on physical iOS and Android devices and simplify the advanced diff review.
 ## 1.0.0
 
 The Linux release includes project and task management, status filters, optional coding CLI providers, a persistent queue, approvals, cancellation, timeouts, SSE, resource metrics, SSH access and a systemd user unit.
