@@ -1,8 +1,30 @@
 # DevOrchestrator
 
-A self-hosted dashboard for coding agents. The dashboard checks local connectivity and registers project directories. Manual mode requires no API keys or subscriptions. Optional reviews use the locally installed Codex or GitHub Copilot CLI and their respective accounts.
+Track coding tasks, review tested changes and approve a local Git branch from one self-hosted dashboard.
+
+[![Watch the 36-second demo with simulated provider responses](docs/demo.gif)](docs/demo.mp4)
+
+[Watch the full MP4](docs/demo.mp4) · [How the demo works](docs/DEMO.md)
+
+Manual mode needs no API keys or subscriptions. Optional assisted workflows use your local Codex and GitHub Copilot CLIs. You decide which changes become local branches.
 
 ## Quickstart on Linux
+
+This local preview is for Linux x86-64. It includes the dashboard and server. It was tested on RHEL 10 with no Rust or Node tools on the runtime path. Use a private directory on the browser host and leave loopback port 34192 free.
+
+1. **Download** the supplied `devorchestrator-linux-x86_64.tar.gz` attachment. This preview has no public download. In this workspace the archive is in `dist/`.
+2. **Extract** it in a fresh directory with `tar -xzf devorchestrator-linux-x86_64.tar.gz`.
+3. **Start** it with `./devorchestrator-linux-x86_64/start`. Wait for the listening message and a successful `curl -fsS http://127.0.0.1:34192/api/health` in another terminal. Open [the dashboard](http://127.0.0.1:34192/).
+
+Open the printed token file privately. Paste its contents into **Chiave di accesso locale** and select **Accedi**. Choose **Avanzate →** for the English dashboard. Under Projects, register a trusted local folder using its absolute path. Select **Tasks**, enter a title, then choose **Add task** and **Refresh tasks**.
+
+The launcher starts in Manual mode with provider and private network settings cleared. It keeps the database and token under `~/.local/share/devorchestrator-demo/` across restarts. Stop it with Ctrl+C. The installed service normally uses port 3000 and separate data. The recorded assisted workflow requires additional tools.
+
+## Build from source
+
+To rebuild the local package from this checkout, run `sh deploy/package-linux.sh` from the repository root on Linux x86-64. It uses the prerequisites below and writes the archive to `dist/`.
+
+### Reproduce the v1.0.0 source demo
 
 This quickstart builds a temporary copy from the published `v1.0.0` source for a Manual mode demo on the browser host. Leave any installed service running. The demo uses a separate database, token and loopback port 34192. The installed dashboard normally uses port 3000.
 
@@ -54,7 +76,7 @@ Lock the dashboard, clear the clipboard and press Ctrl+C in the server terminal.
 
 The server loads dashboard assets from `DEVORCH_WEB` and binds to `127.0.0.1` on `DEVORCH_PORT`. It creates `devorchestrator.sqlite` in the working directory with mode `0600`. Without `DEVORCH_TOKEN`, it creates `$HOME/.config/devorchestrator/token` with mode `0600` subject to the umask. It ignores `XDG_CONFIG_HOME` for this path and rejects existing token files with group or other permissions.
 
-See [Manual tasks](#manual-tasks), the [demo plan](docs/DEMO.md) and [verification status](docs/STATUS.md). [Report first-run feedback in Issues](https://github.com/FrancescoZanti/DevOrchestrator/issues) with the last successful step and any redacted error message.
+See [Manual tasks](#manual-tasks), the [recorded demo](docs/DEMO.md) and [verification status](docs/STATUS.md). [Report first-run feedback in Issues](https://github.com/FrancescoZanti/DevOrchestrator/issues) with the last successful step and any redacted error message.
 
 ## From task to branch
 

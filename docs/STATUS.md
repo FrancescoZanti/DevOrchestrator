@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Local Linux preview and recording
+
+- Built from `07c12a7` on RHEL 10 x86-64 with `sh deploy/package-linux.sh`. The archive is local only.
+- Extracted into a fresh directory and started with an empty environment except for a temporary HOME and system PATH. Rust, Cargo, Node and npm were unavailable on that path. Health passed on 127.0.0.1:34192. Projects returned 401 before sign-in. Chromium unlocked the bundled dashboard in Manual mode. Token and database modes were 0600.
+- Recorded the [36-second demo](demo.mp4) with simulated providers and an actual Podman test. Verified the new sample branch contained `value = 2` and the clean checkout remained on main. FFmpeg decoded the complete MP4 and GIF.
+- README development checks passed, including 13 Rust tests, Clippy, formatting, lint and the frontend build. Both execution and delivery integration fixtures passed.
+
+Next, test the archive on a second Linux distribution before considering public distribution.
+
+### Private mobile access
+
 Private Tailscale access and an Italian simple dashboard are available. Two real Codex and Copilot workflows produced the compact header and phone guide on isolated branches. Both passed offline checks. The operator verified HTTPS health from an iPhone. Chromium covered responsive layouts, view switching and simulated submission.
 
 Next, validate the full approval flow on physical iOS and Android devices and simplify the advanced diff review.
@@ -51,7 +62,7 @@ No clipboard or external provider was used.
 ### Commands and checks
 
 - PASS — `git status -sb`, `git worktree list`, `git stash list`, `git branch -avv`, `git diff HEAD 05cefa9 -- README.md docs`, `git apply --check` and `git apply` on the recovered patch.
-- PASS — Release used both Bash blocks in the [quickstart](../README.md#quickstart-on-linux), including the public shallow tag clone. Verified with `git rev-parse HEAD`.
+- PASS — Release used both Bash blocks in the [quickstart](../README.md#reproduce-the-v100-source-demo), including the public shallow tag clone. Verified with `git rev-parse HEAD`.
 - PASS — Candidate used `git clone --no-local . "$T/dev/app"` and `git apply "$T/final.patch"` including the new DEMO file. Ran the same build, sample initialization, launch and health commands with the separate demo root. Compared README and DEMO with `cmp`.
 - PASS — `bash "$T/health"` and `node "$T/ui.mjs" "$demo"` ran the health loop and temporary Playwright checks for each install. Python sqlite3 verified the saved project path, title and status after shutdown.
 - PASS — [Development checks](../README.md#development-checks) in the disposable candidate, including 11 Rust tests, and `python3 -B tests/execution.py`.

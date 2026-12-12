@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+umask 077
+app=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+state="${HOME:?}/.local/share/devorchestrator-demo"
+mkdir -p "$state"
+cd "$state"
+printf 'Dashboard after startup: http://127.0.0.1:34192/\nToken file: %s/.config/devorchestrator/token\n' "$state"
+exec /usr/bin/env -i HOME="$state" PATH=/usr/bin:/bin DEVORCH_PORT=34192 \
+  DEVORCH_WEB="$app/web" "$app/devorchestrator"

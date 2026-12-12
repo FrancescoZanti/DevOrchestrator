@@ -1,8 +1,21 @@
-# From task to local branch in 45 seconds
+# Review a change in 36 seconds
 
-For a first visit, follow the [Manual quickstart](../README.md#quickstart-on-linux).
-The following recording plan covers the separate assisted workflow.
-Keep **Simulated Codex and Copilot output** visible throughout the recording.
+[Watch the video](demo.mp4) · [Open the GIF](demo.gif) · [Try Manual mode](../README.md#quickstart-on-linux)
+
+**Demo with simulated provider responses**. Chromium captured the dashboard
+using a disposable Python repository. The provider patch and review are
+scripted. Git, the offline unit test and the approval are real.
+
+| Time | What to look for |
+| --- | --- |
+| 0–8 s | Open Tasks. The test expects 2 while the sample returns 1. |
+| 8–20 s | Expand the proposal and inspect the one-line diff in `sample.py`. |
+| 20–25 s | Check the **Checks passed** result from rootless Podman. |
+| 25–30 s | Choose **Approve local commit** and confirm the tested tree. |
+| 30–36 s | Find the new branch name. The original checkout stays on main. |
+
+The Manual preview does not run providers. For a separate automated check
+of the assisted workflow, use the fixture below.
 
 ## Preparation
 
@@ -24,11 +37,3 @@ From a development checkout with port 34191 free, rootless Podman and a trusted 
 ```
 
 The fixture requires the full local image ID. Use a separate disposable project for recording. Never show the token.
-
-## Shot list
-
-1. **0–6 seconds** — Show the failing test and the task **Change the value**.
-2. **6–15 seconds** — Show the approved request, proposed diff and simulated review.
-3. **15–24 seconds** — Show the successful offline Python checks.
-4. **24–34 seconds** — Inspect the diff and confirm **Approve local commit**.
-5. **34–45 seconds** — Show `value = 2` on the local branch and `value = 1` on the unchanged original branch.
