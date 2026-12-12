@@ -213,7 +213,7 @@ async fn stage(
     running(e, r, stop).await?;
     git(
         dir,
-        &["apply", "--index", "--whitespace=error", "-"],
+        &["apply", "--recount", "--index", "--whitespace=error", "-"],
         &format!("{}\n", patch.trim_end_matches('\n')),
     )
     .await?;
@@ -258,7 +258,7 @@ async fn stage(
             "--read-only",
             "--cap-drop=ALL",
             "--security-opt=no-new-privileges",
-            "--memory=768m",
+            "--memory=1536m",
             "--pids-limit=96",
             "--cpus=1",
             "--timeout",

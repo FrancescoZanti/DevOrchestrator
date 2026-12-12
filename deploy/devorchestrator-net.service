@@ -1,0 +1,15 @@
+[Unit]
+Description=DevOrchestrator private Tailscale network
+After=network.target
+
+[Service]
+Type=simple
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=%h/.local/share/devorchestrator-net
+ExecStart=%h/.local/bin/tailscaled --tun=userspace-networking --socket=%h/.local/share/devorchestrator-net/tailscaled.sock --state=%h/.local/share/devorchestrator-net/tailscaled.state --statedir=%h/.local/share/devorchestrator-net --port=0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

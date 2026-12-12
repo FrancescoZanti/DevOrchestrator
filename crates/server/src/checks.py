@@ -24,3 +24,13 @@ else:
         raise SystemExit("No tests discovered")
     if not unittest.TextTestRunner().run(suite).wasSuccessful():
         raise SystemExit(1)
+
+# A preloaded frontend toolchain lets mixed Rust/Vite repositories check both halves.
+web = pathlib.Path("web")
+cache = pathlib.Path("/opt/build")
+if (web / "package-lock.json").is_file() and (cache / "node_modules").is_dir():
+    if (web / "package-lock.json").read_bytes() != (cache / "package-lock.json").read_bytes():
+        raise SystemExit("Refresh the offline web dependencies before testing this lockfile")
+    shutil.copytree(cache / "node_modules", web / "node_modules", symlinks=True)
+    for tool, args in [("tsc", ["--noEmit"]), ("eslint", ["src", "vite.config.ts"]), ("vite", ["build"])]:
+        subprocess.run(["node_modules/.bin/" + tool, *args], cwd=web, check=True)

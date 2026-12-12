@@ -7,6 +7,7 @@ export function setToken(value: string) {
 }
 export function api(url: string, options: RequestInit = {}) {
   const headers = new Headers(options.headers);
+  headers.set("X-DevOrchestrator", "dashboard");
   if (token) headers.set("Authorization", "Bearer " + token);
   return fetch(url, {
     ...options,

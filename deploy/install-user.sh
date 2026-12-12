@@ -15,8 +15,15 @@ install -m 600 web/dist/assets/*.js web/dist/assets/*.css "$base/web/assets/"
 install -m 600 web/dist/index.html "$base/web/"
 install -m 600 deploy/backup.py "$base/"
 install -m 600 deploy/devorchestrator-backup.* deploy/devorchestrator.service "$unit/"
+if [ -x "$HOME/.local/bin/tailscaled" ]; then
+    install -m 600 deploy/devorchestrator-net.service "$unit/"
+fi
 # Keep the verifier's private socket separate from the live user manager.
-python3 - "$unit/devorchestrator.service" "$unit/devorchestrator-backup.service" "$unit/devorchestrator-backup.timer" <<'PY'
+set -- "$unit/devorchestrator.service" "$unit/devorchestrator-backup.service" "$unit/devorchestrator-backup.timer"
+if [ -x "$HOME/.local/bin/tailscaled" ]; then
+    set -- "$@" "$unit/devorchestrator-net.service"
+fi
+python3 - "$@" <<'PY'
 import os
 import subprocess
 import sys
@@ -30,6 +37,9 @@ with tempfile.TemporaryDirectory() as runtime:
     )
 PY
 systemctl --user daemon-reload
+if [ -x "$HOME/.local/bin/tailscaled" ]; then
+    systemctl --user enable --now devorchestrator-net.service
+fi
 systemctl --user enable devorchestrator.service
 systemctl --user enable --now devorchestrator-backup.timer
 systemctl --user restart devorchestrator.service

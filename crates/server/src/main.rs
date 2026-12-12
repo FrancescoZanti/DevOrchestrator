@@ -1,6 +1,7 @@
 mod access;
 mod dashboard;
 mod delivery;
+mod mobile;
 mod monitor;
 mod projects;
 mod provider;
@@ -108,7 +109,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
-    let server = axum::serve(listener, dashboard::serve(app(pool, engine))?);
+    let router = dashboard::serve(app(pool, engine))?;
+    mobile::start(router.clone()).await?;
+    let server = axum::serve(listener, router);
     let signal = async move {
         tokio::select! {_=tokio::signal::ctrl_c()=>{},_=term.recv()=>{}}
     };

@@ -94,7 +94,9 @@ async fn authorize(
         .and_then(|h| h.to_str().ok())
         .and_then(|s| s.strip_prefix("Bearer "))
         .unwrap_or("");
-    if !bool::from(value.as_bytes().ct_eq(engine.token.as_bytes())) {
+    if req.extensions().get::<crate::mobile::Owner>().is_none()
+        && !bool::from(value.as_bytes().ct_eq(engine.token.as_bytes()))
+    {
         return Err(StatusCode::UNAUTHORIZED);
     }
     let mut response = next.run(req).await;
