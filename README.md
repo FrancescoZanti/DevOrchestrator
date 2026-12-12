@@ -2,6 +2,60 @@
 
 A self-hosted dashboard for coding agents. The dashboard checks local connectivity and registers project directories. Manual mode requires no API keys or subscriptions. Optional reviews use the locally installed Codex or GitHub Copilot CLI and their respective accounts.
 
+## Quickstart on Linux
+
+This quickstart builds a temporary copy from the published `v1.0.0` source for a Manual mode demo on the browser host. Leave any installed service running. The demo uses a separate database, token and loopback port 34192. The installed dashboard normally uses port 3000.
+
+Use Bash, Git, curl, a browser, stable Rust with Cargo, a C toolchain for bundled SQLite, Node.js 22.13 or later on the 22.x line and npm. Start with port 34192 free and no Cargo target-directory override.
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  demo=$(mktemp -d)
+  git clone --depth 1 --branch v1.0.0 https://github.com/FrancescoZanti/DevOrchestrator.git "$demo/app"
+  cd "$demo/app"
+  (cd web && npm ci && npm run build)
+  cargo build --locked
+  git init -q "$demo/sample"
+  printf '# Sample\n' > "$demo/sample/README.md"
+  git -C "$demo/sample" add README.md
+  git -C "$demo/sample" -c user.name=Demo -c user.email=demo@example.org commit -qm Initial
+  printf 'Demo directory: %s\nProject path: %s/sample\nToken file: %s/.config/devorchestrator/token\n' "$demo" "$demo" "$demo"
+  unset DEVORCH_TOKEN DEVORCH_CODEX DEVORCH_COPILOT DEVORCH_ROOT
+  HOME="$demo" XDG_CONFIG_HOME="$demo/xdg" \
+    DEVORCH_WEB="$PWD/web/dist" DEVORCH_PORT=34192 \
+    ./target/debug/devorchestrator
+)
+```
+
+Wait until the first terminal prints the project path and starts the server. Keep that terminal open. In a second Bash terminal, wait for the health check. If it fails or the server exits, stop here and inspect the server terminal.
+
+```bash
+(
+  for attempt in {1..30}; do
+    code=$(curl --noproxy '*' -s --max-time 1 -o /dev/null -w '%{http_code}' http://127.0.0.1:34192/api/health)
+    if [ "$code" = 200 ]; then
+      echo 'Dashboard ready (HTTP 200)'
+      exit 0
+    fi
+    sleep 1
+  done
+  exit 1
+)
+```
+
+1. After HTTP 200, open [the demo dashboard](http://127.0.0.1:34192/). Open the printed token file in a private local editor. Paste its contents into the dashboard and select **Unlock dashboard**.
+2. Leave **Mode** on **Manual**. Under Projects, enter `Sample` and the printed absolute project path. Select **Register project**.
+3. Open **Tasks** on Sample. In **Title**, enter `Add a welcome line`, leave **To do** selected and select **Add task**.
+4. Select **Refresh tasks** and confirm that `Add a welcome line` remains visible as **To do**.
+
+Lock the dashboard, clear the clipboard and press Ctrl+C in the server terminal. After the process exits, remove only the printed demo directory. Keep tokens out of logs, URLs, screenshots and issues.
+
+The server loads dashboard assets from `DEVORCH_WEB` and binds to `127.0.0.1` on `DEVORCH_PORT`. It creates `devorchestrator.sqlite` in the working directory with mode `0600`. Without `DEVORCH_TOKEN`, it creates `$HOME/.config/devorchestrator/token` with mode `0600` subject to the umask. It ignores `XDG_CONFIG_HOME` for this path and rejects existing token files with group or other permissions.
+
+See [Manual tasks](#manual-tasks), the [demo plan](docs/DEMO.md) and [verification status](docs/STATUS.md). [Report first-run feedback in Issues](https://github.com/FrancescoZanti/DevOrchestrator/issues) with the last successful step and any redacted error message.
+
 ## From task to branch
 
 1. Register a trusted local Git repository and add a task. Choose Manual to track work without a provider, or Assisted to select a workflow.
@@ -33,9 +87,9 @@ See [deployment and operations](deploy/README.md) for installation, service mana
 
 ## Local development
 
-Use stable Rust with Cargo, rustfmt and Clippy, a C toolchain for bundled SQLite, and Node.js 22.12+ with npm. Run commands from the repository root.
+Use stable Rust with Cargo, rustfmt and Clippy, a C toolchain for bundled SQLite, and Node.js 22.13 or later on the 22.x line with npm. Run commands from the development checkout root. The frontend manifest has no Node engine declaration. The locked dependencies require at least 22.13 on Node 22.
 
-Stop the installed service first if it occupies port 3000. Start the Axum server in one terminal.
+These development commands require port 3000 to be free because Vite proxies API requests there. If an installed service occupies that port, leave it running and use the isolated quickstart instead. Otherwise, start the Axum server in one terminal.
 
 ```sh
 cargo run --locked
