@@ -10,6 +10,12 @@ const colors = {
   Disconnected: "text-amber-300",
 };
 
+const statusLabels = {
+  Checking: "Verifica…",
+  Connected: "Connesso",
+  Disconnected: "Disconnesso",
+};
+
 function Dashboard() {
   const [status, setStatus] = useState<keyof typeof colors>("Checking");
   useEffect(() => {
@@ -42,10 +48,10 @@ function Dashboard() {
 
   return (
     <div className="mx-auto max-w-3xl px-5 sm:px-10">
-      <header className="flex items-center gap-3 border-b border-white/10 py-6 font-semibold">
+      <header className="flex flex-wrap items-center gap-2 border-b border-white/10 py-4">
         <svg
           aria-hidden="true"
-          className="size-8 text-emerald-300"
+          className="size-6 text-emerald-300"
           viewBox="0 0 32 32"
           fill="none"
           stroke="currentColor"
@@ -56,31 +62,17 @@ function Dashboard() {
           <circle cx="8" cy="26" r="3" />
           <circle cx="24" cy="6" r="3" />
         </svg>
-        DevOrchestrator
+        <h1 className="font-semibold">DevOrchestrator</h1>
+        <span
+          role="status"
+          lang="it"
+          className={`ml-auto flex items-center gap-1.5 text-xs font-medium ${colors[status]}`}
+        >
+          <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+          {statusLabels[status]}
+        </span>
       </header>
-      <main className="py-12">
-        <p className="font-mono text-xs tracking-widest text-slate-400">
-          LOCAL INSTANCE
-        </p>
-        <h1 className="mt-2 mb-7 text-3xl font-semibold tracking-tight">
-          System overview
-        </h1>
-        <section className="rounded-2xl border border-white/10 bg-[#192125] p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="font-medium">Backend connection</h2>
-            <span
-              role="status"
-              className={`flex items-center gap-2 font-medium ${colors[status]}`}
-            >
-              <span className="size-2 rounded-full bg-current" />
-              {status}
-            </span>
-          </div>
-          <div className="mt-6 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-4 text-sm text-slate-400">
-            <code>GET /api/health</code>
-            <span>Checked every 10 seconds</span>
-          </div>
-        </section>
+      <main className="py-4">
         <Execution>
           <Projects />
         </Execution>
